@@ -235,7 +235,7 @@ function ingOf(l){const odd=/^\W*[{\[|]\s*\d/.test(l);l=l.replace(/^[^\p{L}\d½�
  return null}
 const waitOf=x=>{const f=flat(x);let m=f.match(/(\d+)(?:\s*[-–]\s*\d+)?\s*(λεπτ|min|')/);if(m)return +m[1];m=f.match(/(\d+)(?:\s*[-–]\s*\d+)?\s*(ωρ[αε]|hours?)/);if(m)return m[1]*60;return /μισαωρ|μιση ωρα|half an hour/.test(f)?30:null};
 function rough(txt){
- txt=txt.normalize('NFC').replace(/µ/g,'μ').replace(/^(\W*)[ὃὅ](?=\s)/gm,'$13').replace(/[\u200b\ufe0f]/g,'').replace(/#[\p{L}\d_]+/gu,'').replace(/@[\w.]+/g,'');
+ txt=txt.normalize('NFC').replace(/µ/g,'μ').replace(/^(\W*)[ὃὅ](?=\s)/gm,'$13').replace(/[\u200b\ufe0f]/g,'').replace(/^([^\p{L}\d]*)[ΊΙI|l](?=\s+(?:κ\.|κουτ|φλ|λίτρ|κιλ|μεγάλ|μικρ|πρέζ|tsp|tbsp|cup))/gmu,'$11').replace(/(\d\s*)(?:[τπ]η[!lIΙΊ|1]|m[!IΙ|1])(?=\s)/g,'$1ml').replace(/#[\p{L}\d_]+/gu,'').replace(/@[\w.]+/g,'');
  let L=txt.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.replace(/[^\p{L}\d]/gu,'').length>1);
  const one=L.length<4;if(one)L=L.flatMap(x=>x.split(/(?<=[^\d])[,;]\s+|(?<=\p{L}{2,})[.!]\s+|\s[•·]\s/u)).map(x=>x.trim()).filter(x=>x.length>2);
  const r={title:'',desc:'',cats:[],servings:null,prep:null,cook:null,source:'',status:'want',ing:[],steps:[]},miss=[];let mode='',pl=0;
