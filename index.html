@@ -69,7 +69,7 @@ form.find{grid-template-columns:minmax(0,1fr) auto}@media(max-width:600px){}
 .sect{margin-top:36px}
 @media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr);gap:22px}}
 
-.page{max-width:760px;margin:auto}.magic{background:var(--butter);border-radius:24px;padding:22px;margin:18px 0 32px}.magic textarea,.qi,.srv input{background:var(--page)}.magic textarea{border-color:transparent;margin:12px 0}
+.page{max-width:760px;margin:auto}.magic{background:var(--butter);border-radius:24px;padding:22px;margin:40px 0 0}.magic textarea,.qi,.srv input{background:var(--page)}.magic textarea{border-color:transparent;margin:12px 0}
 .f{margin:0 0 20px}.f>label,.lab{display:block;font-weight:600;margin-bottom:6px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .ir{display:grid;grid-template-columns:76px 84px minmax(0,1fr) 44px;gap:6px;margin-bottom:10px}.ir .note{grid-column:1/4}.ir.hd{grid-template-columns:minmax(0,1fr) 44px}.sr{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:6px;margin-bottom:10px;align-items:start}
 .x{padding:0;font-size:20px;color:var(--soft)}
@@ -356,7 +356,7 @@ function scale(){
 const blank=()=>({id:'',title:'',desc:'',cats:[],servings:4,prep:null,cook:null,source:'',status:'want',notes:'',diet:null,photo:'',ing:[{q:null,u:'',n:'',note:''},{q:null,u:'',n:'',note:''},{q:null,u:'',n:'',note:''}],steps:[{t:'',m:null},{t:'',m:null}]});
 const fld=(k,l,x='')=>`<div class="f"><label for="f-${k}">${t(l)}</label><input id="f-${k}" data-f="${k}" value="${esc(F[k]??'')}" ${x}></div>`;
 function form(){
- main.innerHTML=`<div class="page"><h1>${t(F.id?'editT':'newT')}</h1>${F.id?'<br>':`<section class="magic"><h2>${t('magicT')}</h2><p style="margin:8px 0 0">${t('magicP')}</p><textarea id="box" rows="6" placeholder="${esc(t('magicH'))}" aria-label="${t('magicT')}">${esc(box.text)}</textarea><div class="shots" id="sh"></div><div class="row" id="mb"></div><div id="mm" role="status"></div></section><h2 id="hand" style="margin-bottom:18px">${t('hand')}</h2>`}
+ main.innerHTML=`<div class="page"><h1>${t(F.id?'editT':'newT')}</h1><div id="mt" role="status" style="margin:14px 0 18px"></div>
  ${fld('title','title')}${fld('desc','desc')}
  <div class="f"><span class="lab">${t('cats')}</span><div class="row">${cats().map(c=>`<button class="chip" data-a="fcat" data-v="${c.id}" ${press(F.cats.includes(c.id))}>${esc(cname(c))}</button>`).join('')}</div></div>
  <div class="three">${fld('servings','servings','inputmode="decimal"')}${fld('prep','prep','inputmode="numeric"')}${fld('cook','cookT','inputmode="numeric"')}</div>
@@ -367,13 +367,13 @@ function form(){
  <div class="f"><label for="f-notes">${t('notes')}</label><textarea id="f-notes" data-f="notes" rows="3" placeholder="${t('notesP')}">${esc(F.notes||'')}</textarea></div>
  ${assets?`<div class="f row">${F.photo?`<div class="pic" style="width:150px">${pic(F)}</div>`:''}<button class="b2" data-a="fphoto">${t(F.photo?'photoCh':'photoAdd')}</button></div>`:''}
  ${fld('source','source','placeholder="Instagram, γιαγιά, https://…"')}
- <div class="row"><button class="b" data-a="save">${t('save')}</button><button data-a="cancel">${t('cancel')}</button></div></div>`;magic();dchips()}
+ <div class="row"><button class="b" data-a="save">${t('save')}</button><button data-a="cancel">${t('cancel')}</button></div>${F.id?'':`<section class="magic"><h2>${t('magicT')}</h2><p style="margin:8px 0 0">${t('magicP')}</p><textarea id="box" rows="6" placeholder="${esc(t('magicH'))}" aria-label="${t('magicT')}">${esc(box.text)}</textarea><div class="shots" id="sh"></div><div class="row" id="mb"></div><div id="mm" role="status"></div></section>`}</div>`;magic();dchips()}
 const dchips=()=>{if($('fd'))$('fd').innerHTML=DIET.map(m=>`<button class="chip" data-a="fdiet" data-v="${m[0]}" ${press(diets(F).includes(m[0]))}>${L3(m)}</button>`).join('')};
 function magic(){if(!$('mb'))return;
  $('sh').innerHTML=shots.map((s,k)=>`<button style="padding:0" data-a="dshot" data-v="${k}" aria-label="${t('remove')}"><img src="${s.url}" alt=""></button>`).join('');
  $('mb').innerHTML=busy?`<b>${t('busy')}</b><button class="b2" data-a="stop">${t('stop')}</button>`:`<button class="b" data-a="magic">${t('go')}</button>${ai&&canImg||SOLO?`<button class="b2" data-a="shot">${t('shots')}</button>`:''}${SOLO&&box.text.trim()?`<button data-a="ccl">${t('ccl')}</button>`:''}`;
- $('mm').innerHTML=box.msg?`<div class="msg">${box.msg}</div>`:''}
-const say=m=>{box.msg=m;magic()};
+ $('mm').innerHTML=box.msg&&!box.ok?`<div class="msg">${box.msg}</div>`:'';$('mt').innerHTML=box.msg&&box.ok?`<div class="msg" style="background:var(--bg)">${box.msg}</div>`:''}
+const say=m=>{box.msg=m;box.ok=false;magic()};
 async function runMagic(){
  const txt=box.text.trim();if(!txt&&!shots.length)return $('box').focus();
  const ok=fromText(txt);if(ok)return fill(ok,[]);
@@ -404,7 +404,7 @@ ${txt.slice(0,20000)}
   fill({title:String(o.title),desc:String(o.desc||''),cats:(o.cats||[]).filter(c=>cats().some(x=>x.id===c)),servings:num(o.servings)||4,prep:num(o.prep),cook:num(o.cook),source:String(o.source||''),status:'want',
    ing:o.ing.map(i=>i.h?{h:String(i.h)}:{q:num(i.q),u:String(i.u||''),n:String(i.n||''),note:String(i.note||'')}).filter(i=>i.h||i.n),steps:(o.steps||[]).map(s=>({t:String(s.t||s||''),m:num(s.m)})).filter(s=>s.t)},Array.isArray(o.check)?o.check:[])}
  catch(e){if(busy&&busy!==mine)return;busy=null;console.error(e);if(mine.signal.aborted)return say('');say(t(e?.code==='rate_limited'?'aiRate':e?.code==='not_granted'?'aiNo':'aiErr'))}}
-function fill(r,check){F={...blank(),...r,photo:F?.photo||''};box={text:'',msg:`<b>${t('filled')}</b>${check.length?`<br>${t('check')}<ul style="margin:4px 0 0;padding-left:20px">${check.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`};shots=[];if(route()[0]==='new'){form();$('mm').scrollIntoView({block:'center'})}}
+function fill(r,check){F={...blank(),...r,photo:F?.photo||''};box={text:'',ok:true,msg:`<b>${t('filled')}</b>${check.length?`<br>${t('check')}<ul style="margin:4px 0 0;padding-left:20px">${check.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}`};shots=[];if(route()[0]==='new'){form();scrollTo(0,0)}}
 async function saveForm(){
  const ing=F.ing.map(i=>i.h!=null?{h:i.h.trim()}:{q:num(i.q),u:(i.u||'').trim(),n:(i.n||'').trim(),note:[num(i.q)==null&&i.q?String(i.q):'',i.note||''].filter(Boolean).join(', ').trim()}).filter(i=>i.h||i.n);
  if(!F.title.trim()||!ing.some(i=>i.n))return toast(t('needT'));
